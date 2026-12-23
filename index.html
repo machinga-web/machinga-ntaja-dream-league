@@ -3,6 +3,7 @@
 <body><h1>🏆 DLS27 CHALLENGE CUP</h1><p id="status" style="text-align:center">⏳ Ikulumikiza ku database...</p>
 <div class="tabs" id="tabs"></div><div class="card" id="app"></div>
 <script>
+window.onerror=function(m){document.getElementById("status").innerHTML="⚠️ "+m};
 var DB="https://dls27-challenge-cup-default-rtdb.firebaseio.com/league.json";
 var $=function(id){return document.getElementById(id)};
 var LOGO={"Arsenal":42,"Aston Villa":66,"Bournemouth":35,"Brentford":55,"Brighton":51,"Burnley":44,"Chelsea":49,"Crystal Palace":52,"Everton":45,"Fulham":36,"Leeds United":63,"Liverpool":40,"Manchester City":50,"Manchester United":33,"Newcastle United":34,"Nottingham Forest":65,"Tottenham Hotspur":47,"West Ham United":48,"Wolverhampton Wanderers":39,"FC Barcelona":529,"Real Madrid":541,"Atletico Madrid":530,"Athletic Bilbao":531,"Real Sociedad":548,"Villarreal":533,"Real Betis":543,"Sevilla":536,"Valencia":532,"Bayern Munich":157,"Borussia Dortmund":165,"Bayer Leverkusen":168,"Paris Saint-Germain":85,"Marseille":81,"Monaco":91,"Inter Milan":505,"Napoli":492,"Juventus":496,"Atalanta":499,"Ajax":194,"PSV":197,"Benfica":211,"Sporting CP":228,"Porto":212,"Galatasaray":645,"Brazil":6,"Argentina":26,"France":2,"England":10,"Spain":9,"Germany":25,"Portugal":27,"Italy":768,"Netherlands":1118,"Belgium":1,"Malawi":1044,"South Africa":1531,"Nigeria":19,"Ghana":1504,"Senegal":13,"Morocco":31,"Egypt":32,"Cameroon":1530};
@@ -12,37 +13,51 @@ var admin=localStorage.getItem("adm")=="1",page="Home",sel="Premier League",D=nu
 function fresh(){var d={teams:[],fixtures:[],results:[],players:[],goals:{},assists:{}};
 LEAGUES.forEach(function(l){if(TEAMS[l[0]])TEAMS[l[0]].split("|").forEach(function(t){d.teams.push({league:l[0],name:t,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0})})});
 [["Haaland","Manchester City"],["Mbappe","Real Madrid"],["Kane","Bayern Munich"],["Yamal","FC Barcelona"]].forEach(function(p){d.players.push(p);d.goals[p[0]]=0;d.assists[p[0]]=0});return d}
+function arr(x){if(!x)return[];if(Array.isArray(x))return x;return Object.keys(x).sort(function(a,b){return a-b}).map(function(k){return x[k]})}
+function fix(d){d.teams=arr(d.teams);d.fixtures=arr(d.fixtures);d.results=arr(d.results);d.players=arr(d.players).map(function(p){return Array.isArray(p)?p:arr(p)});if(!d.goals)d.goals={};if(!d.assists)d.assists={};return d}
 function save(){fetch(DB,{method:"PUT",body:JSON.stringify(D)}).then(function(){draw()})}
-function load(){fetch(DB).then(function(r){return r.json()}).then(function(d){if(d&&d.teams){D=d;if(!D.fixtures)D.fixtures=[];if(!D.results)D.results=[];if(!D.players)D.players=[]}else{D=fresh();save()}draw()}).catch(function(){D=fresh();draw()})}
-function logo(n){if(LOGO[n])return '<img class="logo" src="https://media.api-sports.io/football/teams/'+LOGO[n]+'.png" onerror="this.outerHTML=\'<span class=badge>'+n[0]+'</span>\'">';return '<span class="badge">'+n[0]+'</span>'}
+function load(){fetch(DB).then(function(r){return r.json()}).then(function(d){if(d&&d.teams){D=fix(d)}draw()}).catch(function(e){$("status").innerHTML="⚠️ Database yalephera, table ikuwoneka";draw()})}
+function logo(n){if(LOGO[n])return '<img class="logo" src="https://media.api-sports.io/football/teams/'+LOGO[n]+'.png">';return '<span class="badge">'+n[0]+'</span>'}
 function teams(){return D.teams.filter(function(t){return t.league==sel})}
 function opts(list){return list.map(function(x){return '<option>'+x+'</option>'}).join("")}
 function leagueSel(){return '<select onchange="sel=this.value;draw()">'+LEAGUES.map(function(l){return '<option '+(l[0]==sel?'selected':'')+'>'+l[0]+'</option>'}).join("")+'</select>'}
 function need(){if(!admin){alert("Lowani Admin, password 1234");return 0}return 1}
 function draw(){if(!D)return;
-$("status").innerHTML=(admin?"✅ ADMIN MODE":"👀 VIEW MODE")+" | ☁️ Database Yalumikizidwa";
+$("status").innerHTML=(admin?"✅ ADMIN MODE":"👀 VIEW MODE")+" | ☁️ DLS27";
 var pages=["Home","Leagues","Teams","Fixtures","Results","Top","Super","Admin"];
 $("tabs").innerHTML=pages.map(function(p){return '<div class="tab '+(p==page?'on':'')+'" onclick="page=\''+p+'\';draw()">'+p+'</div>'}).join("");
 var h="";
 if(page=="Home"){var s=teams().slice().sort(function(a,b){return b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)});
 h="<h2>📊 Table - "+sel+"</h2>"+leagueSel()+"<table><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>Pts</th></tr>"+
 s.map(function(t,i){return "<tr><td>"+(i+1)+"</td><td>"+logo(t.name)+t.name+"</td><td>"+t.p+"</td><td>"+t.w+"</td><td>"+t.d+"</td><td>"+t.l+"</td><td>"+t.gf+"</td><td>"+t.ga+"</td><td><b>"+t.pts+"</b></td></tr>"}).join("")+"</table>"+
-"<h2>Fixtures Zikubwera</h2>"+(D.fixtures.filter(function(f){return f.league==sel&&!f.done}).map(function(f){return "<p>"+logo(f.home)+f.home+" vs "+logo(f.away)+f.away+" "+f.date+" "+f.time+"</p>"}).join("")||"Palibe")}
+"<h2>Fixtures Zikubwera</h2>"+(D.fixtures.filter(function(f){return f.league==sel&&!f.done}).map(function(f){return "<p>"+logo(f.home)+f.home+" vs "+logo(f.away)+f.away+" "+(f.date||"")+"</p>"}).join("")||"Palibe")}
 if(page=="Leagues"){h="<h2>🏆 Categories</h2>"+LEAGUES.map(function(l){return "<p>"+l[1]+"<br><button onclick=\"sel='"+l[0]+"';page='Home';draw()\">"+l[0]+" - "+D.teams.filter(function(t){return t.league==l[0]}).length+" Teams</button></p>"}).join("")}
 if(page=="Teams"){h="<h2>👕 Teams - "+sel+"</h2>"+leagueSel()+teams().map(function(t){return "<p>"+logo(t.name)+"<b>"+t.name+"</b> - "+t.pts+" Pts</p>"}).join("")+
 "<h2>Register Team Yanu</h2><select id='rl'><option>Friend Challenge</option><option>Friend Cup</option></select><input id='rn' placeholder='Dzina la Team'><input id='rc' placeholder='Coach'><button class='orange' onclick='addTeam()'>+ Register Team</button>"+
 "<h2>Register Player</h2><input id='pn' placeholder='Dzina la Player'><select id='pt'>"+opts(teams().map(function(t){return t.name}))+"</select><button class='blue' onclick='addPlayer()'>+ Register Player</button>"}
 if(page=="Fixtures"){var n=teams().map(function(t){return t.name});
-h="<h2>📅 Fixtures - "+sel+"</h2>"+leagueSel()+"<div class='flex'><select id='fh'>"+opts(n)+"</select><select id='fa'>"+opts(n)+"</select></div><input type='date' id='fd'><input type='time' id='ft'><input id='fs' placeholder='Stadium'><button onclick='addFix()'>+ Pangani Fixture</button><button class='blue' onclick='autoFix()'>⚡ Fixtures Zokha</button>"+
-D.fixtures.filter(function(f){return f.league==sel}).map(function(f){return "<p>"+logo(f.home)+f.home+" "+(f.done?f.hg+" - "+f.ag:"vs")+" "+logo(f.away)+f.away+" "+f.date+"</p>"}).join("")}
+h="<h2>📅 Fixtures - "+sel+"</h2>"+leagueSel()+"<div class='flex'><select id='fh'>"+opts(n)+"</select><select id='fa'>"+opts(n)+"</select></div><input type='date' id='fd'><input type='time' id='ft'><button onclick='addFix()'>+ Pangani Fixture</button><button class='blue' onclick='autoFix()'>⚡ Fixtures Zokha</button>"+
+D.fixtures.filter(function(f){return f.league==sel}).map(function(f){return "<p>"+logo(f.home)+f.home+" "+(f.done?f.hg+" - "+f.ag:"vs")+" "+logo(f.away)+f.away+"</p>"}).join("")}
 if(page=="Results"){var po="<option value='-'>- Palibe -</option>"+D.players.map(function(p){return "<option>"+p[0]+"</option>"}).join("");
 h="<h2>🥅 Results</h2><select id='rm'>"+D.fixtures.map(function(f,i){return f.done?"":"<option value='"+i+"'>"+f.league+": "+f.home+" vs "+f.away+"</option>"}).join("")+"</select><div class='flex'><input type='number' id='hg' placeholder='Home Goals'><input type='number' id='ag' placeholder='Away Goals'></div><h3>Scorer</h3><select id='sc'>"+po+"</select><input type='number' id='sg' placeholder='Zigoli zingati'><h3>Assist</h3><select id='as'>"+po+"</select><button onclick='addResult()'>✅ Sungani ku Database</button><h2>Results</h2>"+
 D.results.map(function(r){return "<p>"+r.league+": "+logo(r.home)+r.home+" "+r.hg+" - "+r.ag+" "+logo(r.away)+r.away+"</p>"}).join("")}
-if(page=="Top"){h="<h2>🏆 Top Scorer</h2>"+D.players.slice().sort(function(a,b){return D.goals[b[0]]-D.goals[a[0]]}).map(function(p,i){return "<p>"+(i+1)+". "+logo(p[1])+"<b>"+p[0]+"</b> ("+p[1]+") - "+D.goals[p[0]]+" Zigoli</p>"}).join("")+
-"<h2>🎯 Top Assist</h2>"+D.players.slice().sort(function(a,b){return D.assists[b[0]]-D.assists[a[0]]}).map(function(p,i){return "<p>"+(i+1)+". "+logo(p[1])+"<b>"+p[0]+"</b> ("+p[1]+") - "+D.assists[p[0]]+" Assists</p>"}).join("")}
+if(page=="Top"){h="<h2>🏆 Top Scorer</h2>"+D.players.slice().sort(function(a,b){return (D.goals[b[0]]||0)-(D.goals[a[0]]||0)}).map(function(p,i){return "<p>"+(i+1)+". "+logo(p[1])+"<b>"+p[0]+"</b> ("+p[1]+") - "+(D.goals[p[0]]||0)+" Zigoli</p>"}).join("")+
+"<h2>🎯 Top Assist</h2>"+D.players.slice().sort(function(a,b){return (D.assists[b[0]]||0)-(D.assists[a[0]]||0)}).map(function(p,i){return "<p>"+(i+1)+". "+logo(p[1])+"<b>"+p[0]+"</b> ("+p[1]+") - "+(D.assists[p[0]]||0)+" Assists</p>"}).join("")}
 if(page=="Super"){function champ(l){var t=D.teams.filter(function(x){return x.league==l&&x.p>0}).sort(function(a,b){return b.pts-a.pts});return t[0]?t[0].name:"Palibe Champion"}
 h="<h2>🔥 Friend Challenge vs Friend Cup</h2><p style='text-align:center;font-size:18px'>🏆 "+champ("Friend Challenge")+"<br>VS<br>🏆 "+champ("Friend Cup")+"</p><button onclick='superMatch()'>⚡ Pangani Super Match</button>"}
-if(page=="Admin"){h="<h2>🔐 Admin</h2><p>Password: 1234</p><input type='password' id='pass' placeholder='1234'><button onclick='login()'>Lowani</button><button onclick='admin=0;localStorage.removeItem(\"adm\");draw()'>Tulukani</button><button class='blue' onclick='load();alert(\"Zatsitsidwa kuchokera ku database\")'>🔄 Refresh Database</button><button style='background:red;color:#fff' onclick='resetAll()'>Reset Zonse</button>"}
+if(page=="Admin"){h="<h2>🔐 Admin</h2><p>Password: 1234</p><input type='password' id='pass' placeholder='1234'><button onclick='login()'>Lowani</button><button onclick='admin=0;localStorage.removeItem(\"adm\");draw()'>Tulukani</button><button class='blue' onclick='load()'>🔄 Refresh Database</button><button style='background:red;color:#fff' onclick='resetAll()'>Reset Zonse</button>"}
 $("app").innerHTML=h;
 }
-function addTeam(){if(!need())return;if(!$("rn").value)return alert("Lembani dzina");D.teams.push({league:$("rl").value,name:$("rn").value,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0});sel=$("rl").value;save();alert("Team yalembetsedwa
+function addTeam(){if(!need())return;if(!$("rn").value)return alert("Lembani dzina");D.teams.push({league:$("rl").value,name:$("rn").value,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0});sel=$("rl").value;save()}
+function addPlayer(){if(!need())return;D.players.push([$("pn").value,$("pt").value]);D.goals[$("pn").value]=0;D.assists[$("pn").value]=0;save()}
+function addFix(){if(!need())return;if($("fh").value==$("fa").value)return alert("Ma team asiyane");D.fixtures.push({league:sel,home:$("fh").value,away:$("fa").value,date:$("fd").value,time:$("ft").value,done:0});save()}
+function autoFix(){if(!need())return;var n=teams().map(function(t){return t.name});for(var i=0;i<n.length;i++)for(var j=i+1;j<n.length;j++)D.fixtures.push({league:sel,home:n[i],away:n[j],date:"",time:"",done:0});save()}
+function addResult(){if(!need())return;var f=D.fixtures[$("rm").value];if(!f)return alert("Pangani fixture kaye");var hg=+$("hg").value||0,ag=+$("ag").value||0;f.done=1;f.hg=hg;f.ag=ag;D.results.push({league:f.league,home:f.home,away:f.away,hg:hg,ag:ag});
+var ht=D.teams.find(function(t){return t.name==f.home&&t.league==f.league}),at=D.teams.find(function(t){return t.name==f.away&&t.league==f.league});
+if(ht&&at){ht.p++;at.p++;ht.gf+=hg;ht.ga+=ag;at.gf+=ag;at.ga+=hg;if(hg>ag){ht.w++;ht.pts+=3;at.l++}else if(ag>hg){at.w++;at.pts+=3;ht.l++}else{ht.d++;at.d++;ht.pts++;at.pts++}}
+if($("sc").value!="-")D.goals[$("sc").value]=(D.goals[$("sc").value]||0)+(+$("sg").value||0);if($("as").value!="-")D.assists[$("as").value]=(D.assists[$("as").value]||0)+1;save()}
+function superMatch(){if(!need())return;function c(l){var t=D.teams.filter(function(x){return x.league==l&&x.p>0}).sort(function(a,b){return b.pts-a.pts});return t[0]}var a=c("Friend Challenge"),b=c("Friend Cup");if(!a||!b)return alert("Sewerani ma Friend kaye");D.fixtures.push({league:"Super Match",home:a.name,away:b.name,date:"",time:"",done:0});save()}
+function login(){if($("pass").value=="1234"){admin=1;localStorage.setItem("adm","1");draw()}else alert("Password yolakwika")}
+function resetAll(){if(need()&&confirm("Chotsani zonse?")){D=fresh();save()}}
+D=fresh();draw();load();setInterval(load,30000);
+</script></body></html>
