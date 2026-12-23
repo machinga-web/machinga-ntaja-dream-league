@@ -3,143 +3,188 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Football League App - Malawi</title>
+<title>MY FOOTBALL LEAGUE - ALL IN ONE</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#0f172a;color:#fff;padding:10px}
-h1{text-align:center;color:#22c55e;font-size:22px}
-h2{color:#facc15;font-size:18px;border-bottom:1px solid #334155;padding-bottom:5px}
+body{margin:0;background:#0f172a;color:#fff;padding:10px;padding-bottom:60px}
+h1{text-align:center;color:#22c55e;font-size:22px;margin:5px}
+.sub{text-align:center;color:#aaa;font-size:13px}
+h2{color:#facc15;font-size:17px;border-bottom:1px solid #334155;padding-bottom:5px}
+h3{color:#22c55e;font-size:15px}
 .card{background:#1e293b;padding:15px;border-radius:12px;margin-bottom:15px}
-input,select,button{width:100%;padding:10px;margin:5px 0;border-radius:8px;border:none;font-size:15px}
+input,select,button{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:none;font-size:15px}
 input,select{background:#0f172a;color:#fff;border:1px solid #334155}
 button{background:#22c55e;color:#000;font-weight:bold;cursor:pointer}
-button.red{background:#ef4444;color:#fff}
+button.blue{background:#3b82f6;color:#fff} button.orange{background:#f97316;color:#fff}
+button.purple{background:#a855f7;color:#fff} button.red{background:#ef4444;color:#fff}
+button.gold{background:#facc15;color:#000}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:8px;text-align:left;border-bottom:1px solid #334155}
-th{color:#facc15}
-.tabs{display:flex;gap:5px;overflow-x:auto;margin-bottom:10px}
-.tab{padding:10px 15px;background:#334155;border-radius:20px;white-space:nowrap;cursor:pointer}
+th,td{padding:8px;text-align:left;border-bottom:1px solid #334155} th{color:#facc15}
+.tabs{display:flex;gap:5px;overflow-x:auto;margin-bottom:10px;position:sticky;top:0;background:#0f172a;padding:8px 0;z-index:10}
+.tab{padding:10px 13px;background:#334155;border-radius:20px;white-space:nowrap;cursor:pointer;font-size:13px}
 .tab.active{background:#22c55e;color:#000;font-weight:bold}
 .hidden{display:none}
-.badge{background:#22c55e;color:#000;padding:2px 8px;border-radius:10px;font-size:12px}
+.badge{background:#22c55e;color:#000;padding:2px 8px;border-radius:10px;font-size:11px}
+.badge2{background:#facc15;color:#000;padding:2px 8px;border-radius:10px;font-size:11px}
+.cat{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;margin-bottom:10px}
+.leagueBtn{display:flex;justify-content:space-between;align-items:center;background:#334155;padding:12px;border-radius:10px;margin:5px 0;cursor:pointer}
+.leagueBtn.active{border:2px solid #22c55e;background:#1e293b}
+.teamRow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #334155;font-size:14px}
+.logo{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;font-size:16px;margin-right:8px;flex-shrink:0}
+.flex{display:flex;gap:5px}.flex>*{flex:1}
+.adminBar{background:#facc15;color:#000;padding:10px;border-radius:10px;text-align:center;font-weight:bold;margin-bottom:10px}
+.locked{opacity:0.5;pointer-events:none}
+.championBox{background:linear-gradient(135deg,#facc15,#f97316);color:#000;padding:15px;border-radius:12px;text-align:center;margin:10px 0}
 </style>
 </head>
 <body>
-<h1>⚽ MY FOOTBALL LEAGUE APP</h1>
+<h1>⚽ MY FOOTBALL LEAGUE</h1>
+<div class="sub">Premier League • La Liga • UCL • World Cup • Friend Challenge • Friend Cup</div>
+
+<div id="adminStatus"></div>
 
 <div class="tabs">
-<div class="tab active" onclick="show('home')">🏠 Home</div>
-<div class="tab" onclick="show('league')">🏆 League</div>
-<div class="tab" onclick="show('team')">👕 Teams</div>
-<div class="tab" onclick="show('fixture')">📅 Fixtures</div>
-<div class="tab" onclick="show('result')">🥅 Results</div>
-<div class="tab" onclick="show('top')">⭐ Top Players</div>
+<div class="tab active" onclick="showTab('home',this)">🏠 Home</div>
+<div class="tab" onclick="showTab('leagues',this)">🏆 Leagues</div>
+<div class="tab" onclick="showTab('teams',this)">👕 Teams</div>
+<div class="tab" onclick="showTab('fixtures',this)">📅 Fixtures</div>
+<div class="tab" onclick="showTab('results',this)">🥅 Results</div>
+<div class="tab" onclick="showTab('top',this)">⭐ Top Players</div>
+<div class="tab" onclick="showTab('super',this)">🔥 Super Match</div>
+<div class="tab" onclick="showTab('admin',this)">🔐 Admin</div>
 </div>
 
-<!-- HOME -->
 <div id="home" class="card">
-<h2>League Table</h2>
+<h2 id="homeTitle">📊 League Table</h2>
+<select id="homeLeague"></select>
 <div id="tableDiv"></div>
-<h2>Fixtures Zikubwera</h2>
+<h2>📅 Fixtures Zikubwera</h2>
 <div id="upcomingDiv"></div>
+<h2>🏆 Champion wa League Iyi</h2>
+<div id="championDiv"></div>
 </div>
 
-<!-- LEAGUE -->
-<div id="league" class="card hidden">
-<h2>Pangani League Yatsopano</h2>
-<input id="leagueName" placeholder="Dzina la League - Mwachitsanzo: Mzuzu Super League">
-<input id="leagueSeason" placeholder="Season - Mwachitsanzo: 2026/27">
-<button onclick="addLeague()">+ Pangani League</button>
-<h2>Ma League Alipo</h2>
-<div id="leagueList"></div>
+<div id="leagues" class="card hidden">
+<h2>🏆 MA LEAGUE - CATEGORIES</h2>
+<h3>🇬🇧 ENGLAND</h3><div class="cat" id="catEngland"></div>
+<h3>🇪🇸 SPAIN</h3><div class="cat" id="catSpain"></div>
+<h3>🇪🇺 EUROPE</h3><div class="cat" id="catEurope"></div>
+<h3>🌍 WORLD</h3><div class="cat" id="catWorld"></div>
+<h3>🤝 FRIENDLY - MA TEAM ANGA</h3><div class="cat" id="catFriendly"></div>
+<h2>+ Pangani League Yatsopano</h2>
+<div id="addLeagueBox"><input id="newLeagueName" placeholder="Dzina la League"><select id="newLeagueCat"><option value="Friendly">🤝 Friendly</option><option value="England">🇬🇧 England</option><option value="Spain">🇪🇸 Spain</option><option value="Europe">🇪🇺 Europe</option><option value="World">🌍 World</option></select><button onclick="addLeague()">+ Pangani League</button></div>
 </div>
 
-<!-- TEAM -->
-<div id="team" class="card hidden">
-<h2>Register Team Yatsopano</h2>
-<select id="teamLeague"></select>
-<input id="teamName" placeholder="Dzina la Team">
-<input id="teamCoach" placeholder="Dzina la Coach">
-<input id="teamLocation" placeholder="Mudzi / Town">
-<button onclick="addTeam()">+ Register Team</button>
-<h2>Ma Team Onse</h2>
+<div id="teams" class="card hidden">
+<h2>👕 Ma Team - <span id="teamLeagueTitle"></span></h2>
+<select id="teamLeagueSelect"></select>
 <div id="teamList"></div>
+<h2>✍️ Register Team Yanu (Friend Challenge / Friend Cup)</h2>
+<div id="addTeamBox"><select id="myLeagueSelect"></select><input id="myTeamName" placeholder="Dzina la Team Yanu"><input id="myCoach" placeholder="Coach"><input id="myLocation" placeholder="Mudzi / Town"><button class="orange" onclick="addMyTeam()">+ Register Team Yanga</button></div>
+<h2>👤 Register Player</h2>
+<div id="addPlayerBox"><input id="playerName" placeholder="Dzina la Player"><select id="playerTeam"></select><button class="blue" onclick="addPlayer()">+ Register Player</button></div>
+<div id="playerList"></div>
 </div>
 
-<!-- FIXTURE -->
-<div id="fixture" class="card hidden">
-<h2>Pangani Fixture</h2>
-<select id="fixLeague"></select>
-<select id="fixHome"></select>
-<select id="fixAway"></select>
-<input type="date" id="fixDate">
-<input type="time" id="fixTime">
-<input id="fixStadium" placeholder="Stadium">
-<button onclick="addFixture()">+ Pangani Fixture</button>
-<div id="fixtureList"></div>
+<div id="fixtures" class="card hidden">
+<h2>📅 Pangani Fixture</h2>
+<div id="addFixtureBox"><select id="fixLeague"></select><div class="flex"><select id="fixHome"></select><select id="fixAway"></select></div><input type="date" id="fixDate"><input type="time" id="fixTime"><input id="fixStadium" placeholder="Stadium"><button onclick="addFixture()">+ Pangani Fixture</button><button class="blue" onclick="autoFixture()">⚡ Pangani Fixtures Zokha</button></div>
+<h2>Fixtures Zonse</h2><div id="fixtureList"></div>
 </div>
 
-<!-- RESULT -->
-<div id="result" class="card hidden">
-<h2>Ikani Zigoli za Match</h2>
-<select id="resMatch"></select>
-<input type="number" id="homeGoals" placeholder="Zigoli za Home Team">
-<input type="number" id="awayGoals" placeholder="Zigoli za Away Team">
-<input id="scorerName" placeholder="Dzina la Wagoletsa (Scorer)">
-<input id="scorerTeam" placeholder="Team ya Scorer">
-<input type="number" id="scorerGoals" placeholder="Zigoli zingati wagoletsa?">
-<input id="assistName" placeholder="Dzina la Wapanga Assist">
-<input id="assistTeam" placeholder="Team ya Assist">
-<button onclick="saveResult()">✅ Sungani Zotsatira</button>
-<h2>Zotsatira Zam'mbuyomu</h2>
-<div id="resultsList"></div>
+<div id="results" class="card hidden">
+<h2>🥅 Ikani Zotsatira</h2>
+<div id="addResultBox"><select id="resMatch"></select><div class="flex"><input type="number" id="homeGoals" placeholder="Home Goals"><input type="number" id="awayGoals" placeholder="Away Goals"></div><h3>⚽ Scorer</h3><select id="scorerSelect"></select><input type="number" id="scorerGoals" placeholder="Wagoletsa zingati?"><h3>🎯 Assist</h3><select id="assistSelect"></select><button onclick="saveResult()">✅ Sungani Zotsatira</button></div>
+<h2>Zotsatira Zam'mbuyomu</h2><div id="resultsList"></div>
 </div>
 
-<!-- TOP -->
 <div id="top" class="card hidden">
-<h2>🏆 Top Scorers</h2>
-<div id="topScorerDiv"></div>
-<h2>🎯 Top Assists</h2>
-<div id="topAssistDiv"></div>
+<h2>🏆 Top Scorer - <span id="topTitle"></span></h2>
+<select id="topLeague"></select><div id="topScorerDiv"></div>
+<h2>🎯 Top Assist</h2><div id="topAssistDiv"></div>
+<h2>🧤 Clean Sheets (Goalkeeper)</h2><div id="cleanDiv"></div>
+</div>
+
+<div id="super" class="card hidden">
+<h2>🔥 SUPER MATCH - Friend Challenge vs Friend Cup</h2>
+<p style="font-size:13px;color:#aaa">Champion wa Friend Challenge vs Champion wa Friend Cup. Wopambana ndiye Champion wa ma Champion!</p>
+<div class="championBox"><div id="superTeams"></div><button class="gold" onclick="createSuperMatch()">⚡ Pangani Super Match</button></div>
+<h3>Zotsatira za Super Match</h3><div id="superResults"></div>
+</div>
+
+<div id="admin" class="card hidden">
+<h2>🔐 Admin Login</h2>
+<p style="font-size:13px;color:#aaa">Anthu onse amaona Table ndi Fixtures. Koma kuyika zigoli, kupanga fixture, ndi ku-register team - ndi Admin yekha. Password yanu ndi: <b>1234</b></p>
+<input type="password" id="adminPass" placeholder="Lowetsani Password - 1234">
+<button onclick="login()">🔓 Lowani Monga Admin</button>
+<button class="red" onclick="logout()">🔒 Tulukani</button>
+<hr>
+<button class="red" onclick="clearAll()">🗑️ Chotsani Zonse (Reset)</button>
+<p style="font-size:12px;color:#aaa">Mukasintha Password, sinthani 1234 mu code pa mzere wa ADMIN_PASS</p>
 </div>
 
 <script>
-let data = JSON.parse(localStorage.getItem('leagueApp')||'{"leagues":[],"teams":[],"fixtures":[],"results":[],"scorers":[],"assists":[]}');
-function save(){localStorage.setItem('leagueApp',JSON.stringify(data)); render();}
-function show(id){document.querySelectorAll('.card').forEach(c=>c.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));event.target.classList.add('active');}
-function addLeague(){let n=document.getElementById('leagueName').value;let s=document.getElementById('leagueSeason').value;if(!n)return alert('Lembani dzina la League');data.leagues.push({name:n,season:s});save();alert('League yapangidwa!');}
-function addTeam(){let l=document.getElementById('teamLeague').value;let n=document.getElementById('teamName').value;let c=document.getElementById('teamCoach').value;let loc=document.getElementById('teamLocation').value;if(!n)return alert('Lembani dzina la Team');data.teams.push({league:l,name:n,coach:c,location:loc,played:0,win:0,draw:0,loss:0,gf:0,ga:0,points:0});save();alert('Team ya '+n+' yalembetsedwa!');}
-function addFixture(){let l=document.getElementById('fixLeague').value;let h=document.getElementById('fixHome').value;let a=document.getElementById('fixAway').value;let d=document.getElementById('fixDate').value;let t=document.getElementById('fixTime').value;let st=document.getElementById('fixStadium').value;if(h==a)return alert('Team ziwiri zisakhale zofanana');data.fixtures.push({league:l,home:h,away:a,date:d,time:t,stadium:st,played:false});save();alert('Fixture yapangidwa!');}
-function saveResult(){let idx=document.getElementById('resMatch').value;let hg=parseInt(document.getElementById('homeGoals').value||0);let ag=parseInt(document.getElementById('awayGoals').value||0);let f=data.fixtures[idx];if(!f)return alert('Sankhani match');f.played=true;f.homeGoals=hg;f.awayGoals=ag;data.results.push({home:f.home,away:f.away,homeGoals:hg,awayGoals:ag,date:f.date});
-// Update Table
-let ht=data.teams.find(t=>t.name==f.home);let at=data.teams.find(t=>t.name==f.away);
+const ADMIN_PASS="1234";
+let isAdmin=localStorage.getItem('isAdmin')=='1';
+let defaultLeagues=[{name:"Premier League",cat:"England"},{name:"La Liga",cat:"Spain"},{name:"UEFA Champions League",cat:"Europe"},{name:"World Cup",cat:"World"},{name:"Friend Challenge",cat:"Friendly"},{name:"Friend Cup",cat:"Friendly"}];
+let defaultTeams={
+"Premier League":["Arsenal","Aston Villa","Bournemouth","Brentford","Brighton","Burnley","Chelsea","Crystal Palace","Everton","Fulham","Leeds United","Liverpool","Manchester City","Manchester United","Newcastle United","Nottingham Forest","Sunderland","Tottenham Hotspur","West Ham United","Wolverhampton Wanderers"],
+"La Liga":["Alaves","Athletic Bilbao","Atletico Madrid","FC Barcelona","Celta Vigo","Elche","Espanyol","Getafe","Girona","Levante","Mallorca","Osasuna","Real Oviedo","Rayo Vallecano","Real Betis","Real Madrid","Real Sociedad","Sevilla","Valencia","Villarreal"],
+"UEFA Champions League":["Arsenal","Manchester City","Liverpool","Chelsea","Tottenham Hotspur","Newcastle United","FC Barcelona","Real Madrid","Atletico Madrid","Villarreal","Athletic Bilbao","Bayern Munich","Borussia Dortmund","Bayer Leverkusen","Eintracht Frankfurt","Paris Saint-Germain","Olympique Marseille","AS Monaco","Inter Milan","Napoli","Juventus","Atalanta","Ajax","PSV Eindhoven","Benfica","Sporting CP","FC Porto","Galatasaray","Fenerbahce","Club Brugge","Olympiacos","Slavia Prague","Copenhagen","Bodo/Glimt","Qarabag","Union Saint-Gilloise"],
+"World Cup":["Malawi","South Africa","Nigeria","Ghana","Senegal","Morocco","Egypt","Cameroon","Brazil","Argentina","France","England","Spain","Germany","Portugal","Italy","Netherlands","Belgium","USA","Mexico","Japan","South Korea"],
+"Friend Challenge":[],"Friend Cup":[]};
+let saved=JSON.parse(localStorage.getItem('myLeagueAppV3')||'null');
+let data=saved||{leagues:defaultLeagues,teams:[],fixtures:[],results:[],players:[],scorers:{},assists:{},clean:{},selectedLeague:"Premier League"};
+if(!saved){data.leagues.forEach(l=>{(defaultTeams[l.name]||[]).forEach(t=>{data.teams.push({league:l.name,name:t,played:0,win:0,draw:0,loss:0,gf:0,ga:0,points:0})});});
+[["Erling Haaland","Manchester City"],["Kylian Mbappe","Real Madrid"],["Harry Kane","Bayern Munich"],["Lamine Yamal","FC Barcelona"],["Bukayo Saka","Arsenal"]].forEach(p=>{data.players.push({name:p[0],team:p[1]});data.scorers[p[0]]=0;data.assists[p[0]]=0;});}
+function logo(name){let colors=['#ef4444','#f97316','#facc15','#22c55e','#3b82f6','#a855f7','#ec4899','#14b8a6'];let c=colors[name.length%colors.length];return `<span class="logo" style="background:${c}">${name.charAt(0)}</span>`;}
+function save(){localStorage.setItem('myLeagueAppV3',JSON.stringify(data));render();}
+function showTab(id,el){document.querySelectorAll('.card').forEach(c=>c.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');}
+function selectLeague(n){data.selectedLeague=n;save();}
+function login(){let p=document.getElementById('adminPass').value;if(p==ADMIN_PASS){isAdmin=true;localStorage.setItem('isAdmin','1');alert('Mwalandiridwa Boss! Tsopano mutha kuyika zigoli.');render();}else alert('Password yolakwika!');}
+function logout(){isAdmin=false;localStorage.removeItem('isAdmin');render();alert('Mwatuluka mu Admin');}
+function needAdmin(){if(!isAdmin){alert('Muyenera kulowa monga Admin poyamba! Pitani ku 🔐 Admin, lowetsani Password 1234');return false;}return true;}
+function addLeague(){if(!needAdmin())return;let n=document.getElementById('newLeagueName').value.trim();let c=document.getElementById('newLeagueCat').value;if(!n)return alert('Lembani dzina');data.leagues.push({name:n,cat:c});save();alert('League '+n+' yapangidwa!');}
+function addMyTeam(){if(!needAdmin())return;let l=document.getElementById('myLeagueSelect').value;let n=document.getElementById('myTeamName').value.trim();let co=document.getElementById('myCoach').value;let loc=document.getElementById('myLocation').value;if(!n)return alert('Lembani dzina');data.teams.push({league:l,name:n,coach:co,location:loc,played:0,win:0,draw:0,loss:0,gf:0,ga:0,points:0});save();alert('Team '+n+' yalembetsedwa mu '+l);}
+function addPlayer(){if(!needAdmin())return;let n=document.getElementById('playerName').value.trim();let t=document.getElementById('playerTeam').value;if(!n)return alert('Lembani dzina');data.players.push({name:n,team:t});if(data.scorers[n]==undefined)data.scorers[n]=0;if(data.assists[n]==undefined)data.assists[n]=0;save();}
+function addFixture(){if(!needAdmin())return;let l=document.getElementById('fixLeague').value;let h=document.getElementById('fixHome').value;let a=document.getElementById('fixAway').value;let d=document.getElementById('fixDate').value;let ti=document.getElementById('fixTime').value;let st=document.getElementById('fixStadium').value;if(h==a)return alert('Sankhani ma team awiri osiyana');data.fixtures.push({league:l,home:h,away:a,date:d,time:ti,stadium:st,played:false});save();alert('Fixture yapangidwa');}
+function autoFixture(){if(!needAdmin())return;let l=data.selectedLeague;let teams=data.teams.filter(t=>t.league==l).map(t=>t.name);if(teams.length<2)return alert('League ilibe ma team okwanira');let cnt=0;for(let i=0;i<teams.length;i++)for(let j=i+1;j<teams.length;j++){data.fixtures.push({league:l,home:teams[i],away:teams[j],date:'',time:'',stadium:'',played:false});cnt++;}save();alert(cnt+' fixtures zapangidwa za '+l);}
+function saveResult(){if(!needAdmin())return;let idx=document.getElementById('resMatch').value;let hg=parseInt(document.getElementById('homeGoals').value||0);let ag=parseInt(document.getElementById('awayGoals').value||0);let f=data.fixtures[idx];if(!f)return alert('Sankhani match');f.played=true;f.homeGoals=hg;f.awayGoals=ag;data.results.push({league:f.league,home:f.home,away:f.away,homeGoals:hg,awayGoals:ag,date:f.date});
+let ht=data.teams.find(t=>t.name==f.home&&t.league==f.league);let at=data.teams.find(t=>t.name==f.away&&t.league==f.league);
 if(ht&&at){ht.played++;at.played++;ht.gf+=hg;ht.ga+=ag;at.gf+=ag;at.ga+=hg;if(hg>ag){ht.win++;ht.points+=3;at.loss++;}else if(ag>hg){at.win++;at.points+=3;ht.loss++;}else{ht.draw++;at.draw++;ht.points++;at.points++;}}
-// Scorer
-let sn=document.getElementById('scorerName').value;let st=document.getElementById('scorerTeam').value;let sg=parseInt(document.getElementById('scorerGoals').value||0);
-if(sn&&sg){let ex=data.scorers.find(s=>s.name==sn);if(ex)ex.goals+=sg;else data.scorers.push({name:sn,team:st,goals:sg});}
-// Assist
-let an=document.getElementById('assistName').value;let at2=document.getElementById('assistTeam').value;
-if(an){let ex2=data.assists.find(s=>s.name==an);if(ex2)ex2.assists+=1;else data.assists.push({name:an,team:at2,assists:1});}
-save();alert('Zotsatira zasungidwa! Table ndi Top Scorer zasinthidwa zokha.');}
+let sc=document.getElementById('scorerSelect').value;let sg=parseInt(document.getElementById('scorerGoals').value||0);if(sc&&sc!='-'&&sg>0){data.scorers[sc]=(data.scorers[sc]||0)+sg;}
+let as=document.getElementById('assistSelect').value;if(as&&as!='-'){data.assists[as]=(data.assists[as]||0)+1;}
+if(ag==0&&ht){data.clean[ht.name]=(data.clean[ht.name]||0)+1;} if(hg==0&&at){data.clean[at.name]=(data.clean[at.name]||0)+1;}
+save();alert('Zasungidwa! Table + Top Scorer zasinthidwa.');}
+function createSuperMatch(){if(!needAdmin())return;let c1=getChampion('Friend Challenge');let c2=getChampion('Friend Cup');if(!c1||!c2)return alert('Pangani zotsatira mu Friend Challenge ndi Friend Cup poyamba kuti mupeze Champion');data.fixtures.push({league:'Super Match',home:c1.name,away:c2.name,date:new Date().toISOString().slice(0,10),time:'15:00',stadium:'Super Stadium',played:false});save();alert('Super Match: '+c1.name+' vs '+c2.name+' yapangidwa! Pitani ku Fixtures kuti muyike zotsatira.');}
+function getChampion(league){let teams=data.teams.filter(t=>t.league==league&&t.played>0);if(!teams.length)return null;return teams.sort((a,b)=>b.points-a.points)[0];}
+function clearAll(){if(!needAdmin())return;if(confirm('Chotsani zonse?')){localStorage.removeItem('myLeagueAppV3');location.reload();}}
 function render(){
-let lSel=document.getElementById('teamLeague');let fSel=document.getElementById('fixLeague');let fH=document.getElementById('fixHome');let fA=document.getElementById('fixAway');let rSel=document.getElementById('resMatch');
-let optL=data.leagues.map(l=>`<option>${l.name}</option>`).join('');
-let optT=data.teams.map(t=>`<option>${t.name}</option>`).join('');
-if(lSel)lSel.innerHTML=optL;if(fSel)fSel.innerHTML=optL;if(fH)fH.innerHTML=optT;if(fA)fA.innerHTML=optT;
-if(rSel)rSel.innerHTML=data.fixtures.map((f,i)=>!f.played?`<option value="${i}">${f.home} vs ${f.away} - ${f.date}</option>`:'').join('');
-document.getElementById('leagueList').innerHTML=data.leagues.map(l=>`<p>🏆 <b>${l.name}</b> - ${l.season}</p>`).join('')||'Palibe league';
-document.getElementById('teamList').innerHTML=data.teams.map(t=>`<p>👕 <b>${t.name}</b> - Coach: ${t.coach} - ${t.location} - <span class="badge">${t.league}</span></p>`).join('')||'Palibe team';
-document.getElementById('fixtureList').innerHTML=data.fixtures.map(f=>`<p>📅 ${f.home} ${f.played?f.homeGoals+' - '+f.awayGoals:'vs'} ${f.away} | ${f.date} ${f.time} | ${f.stadium} ${f.played?'<span class="badge">Yaseweredwa</span>':''}</p>`).join('')||'Palibe fixture';
-document.getElementById('resultsList').innerHTML=data.results.map(r=>`<p>${r.home} ${r.homeGoals} - ${r.awayGoals} ${r.away} | ${r.date}</p>`).join('')||'Palibe zotsatira';
-document.getElementById('upcomingDiv').innerHTML=data.fixtures.filter(f=>!f.played).map(f=>`<p>${f.home} vs ${f.away} - ${f.date} ${f.time} - ${f.stadium}</p>`).join('')||'Palibe fixture';
-let sorted=[...data.teams].sort((a,b)=>b.points-a.points);
-document.getElementById('tableDiv').innerHTML=`<table><tr><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>Pts</th></tr>${sorted.map(t=>`<tr><td>${t.name}</td><td>${t.played}</td><td>${t.win}</td><td>${t.draw}</td><td>${t.loss}</td><td>${t.gf}</td><td>${t.ga}</td><td><b>${t.points}</b></td></tr>`).join('')}</table>`;
-let ss=[...data.scorers].sort((a,b)=>b.goals-a.goals);
-document.getElementById('topScorerDiv').innerHTML=ss.map((s,i)=>`<p>${i+1}. <b>${s.name}</b> (${s.team}) - ${s.goals} zigoli</p>`).join('')||'Palibe scorer';
-let sa=[...data.assists].sort((a,b)=>b.assists-a.assists);
-document.getElementById('topAssistDiv').innerHTML=sa.map((s,i)=>`<p>${i+1}. <b>${s.name}</b> (${s.team}) - ${s.assists} assists</p>`).join('')||'Palibe assist';
-}
-render();
-</script>
-</body>
-</html>
+document.getElementById('adminStatus').innerHTML=isAdmin?'<div class="adminBar">✅ Muli mu ADMIN MODE - Mutha kuyika zigoli, fixtures, teams</div>':'<div style="text-align:center;font-size:13px;color:#aaa;margin-bottom:10px">👀 Muli mu VIEW MODE - Kuona kokha. Kuti muyike zigoli, pitani ku 🔐 Admin, Password: 1234</div>';
+['addLeagueBox','addTeamBox','addPlayerBox','addFixtureBox','addResultBox'].forEach(id=>{let el=document.getElementById(id);if(el){if(!isAdmin)el.classList.add('locked');else el.classList.remove('locked');}});
+let leagueOpts=data.leagues.map(l=>`<option ${l.name==data.selectedLeague?'selected':''}>${l.name}</option>`).join('');
+let hl=document.getElementById('homeLeague');hl.innerHTML=leagueOpts;hl.value=data.selectedLeague;hl.onchange=e=>{data.selectedLeague=e.target.value;save();};
+let tl=document.getElementById('topLeague');tl.innerHTML=leagueOpts;tl.value=data.selectedLeague;tl.onchange=e=>{data.selectedLeague=e.target.value;save();};
+document.getElementById('homeTitle').innerText='📊 League Table - '+data.selectedLeague;
+document.getElementById('topTitle').innerText=data.selectedLeague;
+document.getElementById('teamLeagueTitle').innerText=data.selectedLeague;
+let cats={England:'catEngland',Spain:'catSpain',Europe:'catEurope',World:'catWorld',Friendly:'catFriendly'};
+Object.values(cats).forEach(id=>{document.getElementById(id).innerHTML='';});
+data.leagues.forEach(l=>{let el=document.getElementById(cats[l.cat]||'catFriendly');let cnt=data.teams.filter(t=>t.league==l.name).length;el.innerHTML+=`<div class="leagueBtn ${l.name==data.selectedLeague?'active':''}" onclick="selectLeague('${l.name}')"><span>${logo(l.name)} ${l.name}</span><span class="badge">${cnt} Teams</span></div>`;});
+let tls=document.getElementById('teamLeagueSelect');tls.innerHTML=leagueOpts;tls.value=data.selectedLeague;tls.onchange=e=>{data.selectedLeague=e.target.value;save();};
+let fl=document.getElementById('fixLeague');fl.innerHTML=leagueOpts;fl.value=data.selectedLeague;
+let myL=document.getElementById('myLeagueSelect');myL.innerHTML=data.leagues.filter(l=>l.cat=='Friendly').map(l=>`<option>${l.name}</option>`).join('')||leagueOpts;
+let teamsInLeague=data.teams.filter(t=>t.league==data.selectedLeague);
+document.getElementById('teamList').innerHTML=teamsInLeague.map(t=>`<div class="teamRow"><span>${logo(t.name)}<b>${t.name}</b></span><span>${t.played} P • ${t.points} Pts</span></div>`).join('')||'Palibe team';
+let pt=document.getElementById('playerTeam');pt.innerHTML=teamsInLeague.map(t=>`<option>${t.name}</option>`).join('')||'<option>-</option>';
+document.getElementById('playerList').innerHTML='<h3>Ma Player</h3>'+data.players.map(p=>`<p>${logo(p.name)} ${p.name} - ${p.team} - ${data.scorers[p.name]||0} zigoli, ${data.assists[p.name]||0} assists</p>`).join('');
+let fixTeams=teamsInLeague.map(t=>`<option>${t.name}</option>`).join('');
+document.getElementById('fixHome').innerHTML=fixTeams;document.getElementById('fixAway').innerHTML=fixTeams;
+document.getElementById('fixtureList').innerHTML=data.fixtures.filter(f=>f.league==data.selectedLeague).map(f=>`<p>${logo(f.home)} ${f.home} ${f.played?f.homeGoals+' - '+f.awayGoals:'vs'} ${f.away} ${logo(f.away)} | ${f.date} ${f.time} | ${f.stadium}</p>`).join('')||'Palibe fixture';
+let resSel=document.getElementById('resMatch');resSel.innerHTML=data.fixtures.map((f,i)=>!f.played?`<option value="${i}">${f.league}: ${f.home} vs ${f.away}</option>`:'').join('')||'<option>- Palibe -</option>';
+let playerOpts='<option value="-">- Palibe -</option>'+data.players.map(p=>`<option value="${p.name}">${p.name} (${p.team})</option>`).join('');
+document.getElementById('scorerSelect').innerHTML=playerOpts;document.getElementById('assistSelect').innerHTML=playerOpts;
+document.getElementById('resultsList').innerHTML=data.results.filter(r=>r.league==data.selectedLeague).map(r=>`<p>${logo(r.home)} ${r.home} ${r.homeGoals} - ${r.awayGoals} ${r.away} ${logo(r.away)} | ${r.date}</p>`).join('')||'Palibe';
+document.getElementById('upcomingDiv').innerHTML=data.fixtures.filter(f=>f.league==data.selectedLeague&&!f.played).map(f=>`<p>${logo(f.home)} ${f.home} vs ${f.away} ${logo(f.away)} - ${f.date} ${f.time}</p>`).join('')||'Palibe';
+let sorted=[...teamsInLeague].sort((a,b)=>b.points-a.points||(b.gf-b.ga)-(a.gf-a.ga));
+document.getElementById('tableDiv').innerHTML=`<table><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr>${sorted.map((t,i)=>`<tr><td>${i+1}</td><td>${logo(t.name)}<b>${t.name}</b></td><td>${t.played}</td><td>${t.win}</td><td>${t.draw}</td><td>${t.loss}</td><td>${t.gf}</td><td>${t.ga}</td><td>
